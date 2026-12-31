@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>yfinance — Yahoo Finance 行情下載函式庫 展示站（依原版文件重現）</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#0b1220;color:#e8eef7;line-height:1.65}
+a{color:#7dd3fc}.wrap{max-width:1080px;margin:0 auto;padding:20px 18px 60px}
+.disclaimer{background:#451a03;border:1px solid #f59e0b;color:#fde68a;border-radius:12px;padding:14px 16px;font-weight:700;margin:14px 0}
+.hero{background:linear-gradient(135deg,#13294b,#0f3d3e);border:1px solid #2b4a73;border-radius:18px;padding:28px 24px}
+h1{margin:.1em 0;font-size:34px}h2{margin-top:34px;border-left:5px solid #38bdf8;padding-left:10px}h3{margin:18px 0 8px}
+.sub{color:#bcd0e8}.badges span{display:inline-block;background:#1e3a5f;border:1px solid #3b82f6;border-radius:999px;padding:3px 12px;margin:4px 6px 4px 0;font-size:14px}
+.card{background:#111c30;border:1px solid #263d5f;border-radius:14px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-size:14px;color:#bcd0e8;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid #35527a;background:#0b1628;color:#fff;font-size:15px}
+button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:16px;font-weight:700;cursor:pointer;margin:10px 8px 10px 0}
+button:hover{background:#0369a1}button.ghost{background:#1e3a5f}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #263d5f;padding:8px;text-align:left;vertical-align:top}
+th{color:#93c5fd}.st{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.done{background:#14532d;color:#86efac}.subset{background:#713f12;color:#fde68a}.mock{background:#4c1d95;color:#c4b5fd}.blocked{background:#7f1d1d;color:#fca5a5}
+pre{background:#020617;border:1px solid #1e3a5f;border-radius:10px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi div{background:#0b1628;border:1px solid #263d5f;border-radius:10px;padding:12px}.kpi b{font-size:20px;display:block;color:#7dd3fc}
+canvas{width:100%;height:220px;background:#020617;border:1px solid #263d5f;border-radius:10px}
+.small{font-size:13px;color:#9db4d0}.warn{color:#fca5a5;font-weight:700}.ok{color:#86efac}
+.log{max-height:240px;overflow:auto}
+@media(max-width:640px){h1{font-size:26px}table{font-size:13px}}
+</style></head><body><div class="wrap">
+<div class="disclaimer">⚠️ 誠實標示：本頁是依原版公開文件／README 規格重現的教學展示站，<u>不是原版軟體</u>，未安裝、未執行原版程式。不連真帳戶、不下真單；所有行情與成交皆為紙上模擬（Mock）資料，計算邏輯在本頁 JavaScript 真實運算。投資有風險，本頁不構成投資建議。</div>
+<header class="hero"><h1>yfinance — Yahoo Finance 行情下載函式庫</h1><p class="sub">一行 Python 抓全球股票歷史行情、股利、財報，不用申請 API 金鑰。</p>
+<div class="badges"><span>⭐ GitHub 約 26,095 星（2026-12-30 存檔 ledger 記錄）</span><span>原版 repo：<a href="https://github.com/ranaroussi/yfinance" target="_blank" rel="noopener">github.com/ranaroussi/yfinance</a></span><span>共 16 項：已重現可操作 2、子集 4、Mock 2、Blocked 8</span></div>
+<p>yfinance 是最受歡迎的免費行情函式庫之一，把 Yahoo Finance 的資料包裝成 pandas DataFrame：歷史 K 線、股利分割、財務報表、持股、選擇權鏈都能抓，台股代號加 .TW 後綴即可。本頁解析代號、組裝程式碼並以 Mock 行情示範計算；真下載需原版連網，本頁不連。</p></header>
+
+<h2>一、白話說它是什麼</h2><div class="grid"><div class='card'><h3>代號加後綴查全球</h3><p>2330.TW 台積電、AAPL 蘋果、7203.T 豐田，後綴決定市場。</p></div><div class='card'><h3>history() 拿 K 線</h3><p>period＋interval 兩個參數控制範圍與粒度，回傳 DataFrame。</p></div><div class='card'><h3>還原權息</h3><p>auto_adjust 自動把股利分割還原，算報酬不失真。</p></div><div class='card'><h3>不只行情</h3><p>財報、股利、機構持股、選擇權鏈、分析師預估都有。</p></div></div>
+
+<h2>二、核心迴圈：親手操作（真計算）</h2>
+
+<div class="card"><h3>代號解析＋歷史行情模擬＋程式碼組裝</h3>
+<p class="small">白話：yfinance 是把 Yahoo Finance 行情抓進 Python 的函式庫，一行 <code>yf.Ticker("2330.TW").history(...)</code> 就拿到 K 線。下面輸入代號與期間：本頁真解析市場後綴、組裝對應 Python 程式碼，並用種子假資料生成 OHLCV 表格真算均線、報酬與波動。<span class="warn">行情數字是 Mock，不是真實股價</span>；真下載需在自己的 Python 環境執行原版。</p>
+<div class="grid">
+<div><label>股票代號（試 2330.TW、AAPL、0050.TW、7203.T）</label><input id="ySym" value="2330.TW"></div>
+<div><label>期間 period</label><select id="yPeriod"><option>1mo</option><option>3mo</option><option selected>6mo</option><option>1y</option><option>2y</option><option>5y</option><option>max</option></select></div>
+<div><label>K 線間隔 interval</label><select id="yInt"><option selected>1d</option><option>1wk</option><option>1mo</option><option>1h</option><option>5m</option></select></div>
+<div><label>還原權息 auto_adjust</label><select id="yAdj"><option value="True">True（還原）</option><option value="False">False（原始）</option></select></div>
+<div><label>種子</label><input id="ySeed" type="number" value="2330"></div>
+</div>
+<button onclick="runYf()">▶ 解析並生成模擬行情</button>
+<div class="kpi" id="yKpi"></div><canvas id="yChart"></canvas>
+<h3>組裝出的 Python 程式碼（不執行）</h3><pre id="yCode"></pre>
+<h3>OHLCV 表格（Mock，最近 15 根）</h3>
+<div style="overflow:auto"><table><thead><tr><th>日期（模擬）</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th><th>MA20</th></tr></thead><tbody id="yTable"></tbody></table></div></div>
+<div class="card"><h3>多代號批次下載組裝（yf.download）</h3>
+<div class="grid"><div><label>代號清單（逗號分隔）</label><input id="yMulti" value="2330.TW,2317.TW,0050.TW,AAPL"></div></div>
+<button onclick="genMulti()">🧩 組裝 download 程式碼</button><pre id="yMultiCode"></pre></div>
+
+
+<h2>三、覆蓋清單（照原版公開文件／README 規格盤點編號）</h2>
+<p class="small">共 16 項：已重現可操作 2、子集 4、Mock 2、Blocked 8。分級定義：<span class="st done">已重現・可操作</span> 本頁可真的輸入並算出結果；<span class="st subset">子集重現</span> 只做代表性一部分；<span class="st mock">Mock 模擬</span> 用假資料演流程；<span class="st blocked">Blocked・需原版</span> 需要原版軟體、真帳戶、真資料或金鑰，本頁不做。</p>
+<div class="card" style="overflow:auto"><table><thead><tr><th>#</th><th>規格項目</th><th>白話說明／本頁做到哪</th><th>狀態</th></tr></thead><tbody>
+<tr><td>01</td><td><b>Ticker 物件與代號後綴解析</b></td><td>本頁真解析 .TW/.TWO/.HK/.T 等後綴對應市場。</td><td><span class='st done'>已重現・可操作</span></td></tr>
+<tr><td>02</td><td><b>history() 歷史 K 線（period/interval）</b></td><td>本頁組裝程式碼＋Mock OHLCV 表格與均線計算。</td><td><span class='st mock'>Mock 模擬</span></td></tr>
+<tr><td>03</td><td><b>download() 多代號批次下載</b></td><td>本頁真組裝多代號程式碼與解析清單。</td><td><span class='st done'>已重現・可操作</span></td></tr>
+<tr><td>04</td><td><b>auto_adjust 還原權息</b></td><td>參數組裝示意；真還原需原版資料。</td><td><span class='st subset'>子集重現</span></td></tr>
+<tr><td>05</td><td><b>dividends / splits 股利與分割</b></td><td>需原版連網抓取，本頁僅列在程式碼註解。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>06</td><td><b>info 公司基本資料</b></td><td>需原版連網，本頁未抓。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>07</td><td><b>financials / balance_sheet / cashflow 財報</b></td><td>需原版連網，本頁未抓。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>08</td><td><b>major_holders / institutional_holders 持股</b></td><td>需原版連網。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>09</td><td><b>option_chain 選擇權鏈</b></td><td>需原版連網（以美股為主）。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>10</td><td><b>analyst_price_targets 分析師預估</b></td><td>需原版連網。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>11</td><td><b>Search 搜尋代號</b></td><td>原版可關鍵字搜尋；本頁以手動輸入代號子集代替。</td><td><span class='st subset'>子集重現</span></td></tr>
+<tr><td>12</td><td><b>Screener 篩選器</b></td><td>原版有條件篩選 API，需連網。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>13</td><td><b>即時串流 WebSocket（新版功能）</b></td><td>需原版連線訂閱，本頁不連。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
+<tr><td>14</td><td><b>盤中分鐘線（1m/5m 等，範圍受限）</b></td><td>參數可組裝；真資料需原版且 Yahoo 有範圍限制。</td><td><span class='st subset'>子集重現</span></td></tr>
+<tr><td>15</td><td><b>快取與速率限制處理</b></td><td>原版內建部分處理；本頁未模擬。</td><td><span class='st subset'>子集重現</span></td></tr>
+<tr><td>16</td><td><b>pandas DataFrame 輸出格式</b></td><td>本頁表格模擬 OHLCV 欄位結構。</td><td><span class='st mock'>Mock 模擬</span></td></tr>
+</tbody></table></div>
+
+<h2>四、怎麼用原版（只給方向，本頁不執行）</h2>
+<div class="card"><p>想用真正的原版，請到官方 repo <a href="https://github.com/ranaroussi/yfinance" target="_blank" rel="noopener">github.com/ranaroussi/yfinance</a> 看 README 的安裝與文件連結，依官方說明在自己的環境安裝。涉及交易帳戶、金鑰、資金的功能，請先用模擬／紙上環境驗證，並自行評估風險與合規。</p>
+<p class="small">本展示站 slug：yfinance-showcase｜單檔自包含 HTML｜無外部資源、無追蹤、無真實下單。</p></div>
+</div><script>
+function seededSeries(n,seed,base,vol,drift){let s=seed>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};let p=base;const out=[];for(let i=0;i<n;i++){const shock=(rnd()+rnd()+rnd()-1.5)/1.5;p*=Math.exp(drift+vol*shock+0.004*Math.sin(i/9));out.push(+p.toFixed(4));}return out;}
+function fmt(x,d=2){return Number(x).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function pct(x){return (x>=0?'+':'')+(x*100).toFixed(2)+'%';}
+function drawChart(id,seriesList){const c=document.getElementById(id);if(!c)return;const ctx=c.getContext('2d');const W=c.width=c.clientWidth*2,H=c.height=440;ctx.clearRect(0,0,W,H);let all=[];seriesList.forEach(s=>all=all.concat(s.data));let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn*=0.99;mx*=1.01;}const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;ctx.strokeStyle='#263d5f';for(let i=0;i<5;i++){const y=30+(H-60)*i/4;ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(W-20,y);ctx.stroke();}
+seriesList.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.beginPath();s.data.forEach((v,i)=>{const x=50+(W-80)*i/(s.data.length-1);const y=30+(H-60)*(1-(v-mn)/(mx-mn));i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});
+ctx.fillStyle='#9db4d0';ctx.font='22px sans-serif';ctx.fillText(fmt(mx),2,34);ctx.fillText(fmt(mn),2,H-24);
+let lx=60;seriesList.forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(lx,8,26,6);ctx.fillStyle='#e8eef7';ctx.fillText(s.label,lx+32,20);lx+=190;});}
+function sma(a,w){return a.map((_,i)=>i<w-1?null:a.slice(i-w+1,i+1).reduce((x,y)=>x+y,0)/w);}
+function maxDD(eq){let peak=-Infinity,dd=0;eq.forEach(v=>{peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1);});return dd;}
+function sharpe(rets){if(rets.length<2)return 0;const m=rets.reduce((a,b)=>a+b,0)/rets.length;const sd=Math.sqrt(rets.reduce((a,b)=>a+(b-m)**2,0)/(rets.length-1));return sd?m/sd*Math.sqrt(252):0;}
+
+
+const SUFFIX={'.TW':'台灣證券交易所（上市）','.TWO':'台灣櫃買中心（上櫃）','.HK':'香港交易所','.T':'東京證券交易所','.SS':'上海證券交易所','.SZ':'深圳證券交易所','.L':'倫敦證券交易所','':'美國市場（NASDAQ/NYSE 等，無後綴）'};
+function parseSym(sym){const m=sym.trim().toUpperCase().match(/^([A-Z0-9\-\^=]+)(\.[A-Z]+)?$/);if(!m)return null;const suf=m[2]||'';return {base:m[1],suffix:suf,market:SUFFIX[suf]||'其他市場後綴 '+suf};}
+function runYf(){
+ const sym=document.getElementById('ySym').value.trim().toUpperCase(),period=document.getElementById('yPeriod').value,interval=document.getElementById('yInt').value,adj=document.getElementById('yAdj').value,seed=+document.getElementById('ySeed').value;
+ const p=parseSym(sym);
+ if(!p){alert('代號格式看不懂，範例：2330.TW 或 AAPL');return;}
+ const barsMap={'1mo':22,'3mo':66,'6mo':132,'1y':252,'2y':504,'5y':600,'max':600};
+ const n=Math.min(barsMap[period]||132,600);
+ let s=(seed+sym.length*1000)>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+ const closes=seededSeries(n,seed*31+sym.charCodeAt(0),100+ (seed%900),0.013,0.0006);
+ const rows=closes.map((c,i)=>{const o=i?closes[i-1]*(1+(rnd()-0.5)*0.01):c;const h=Math.max(o,c)*(1+rnd()*0.012);const l=Math.min(o,c)*(1-rnd()*0.012);const v=Math.round(1e6*(0.4+rnd()*1.8));return {o,h,l,c,v};});
+ const ma20=sma(closes,20);
+ const rets=closes.slice(1).map((v,i)=>v/closes[i]-1);
+ const vol=Math.sqrt(rets.reduce((a,b)=>a+(b-rets.reduce((x,y)=>x+y,0)/rets.length)**2,0)/rets.length)*Math.sqrt(252);
+ document.getElementById('yKpi').innerHTML=`<div>代號<b>${sym}</b></div><div>市場<b style="font-size:15px">${p.market}</b></div><div>模擬根數<b>${n}</b></div><div>區間報酬（Mock）<b>${pct(closes[n-1]/closes[0]-1)}</b></div><div>年化波動（Mock）<b>${pct(vol)}</b></div><div>最高/最低（Mock）<b>${fmt(Math.max(...closes))} / ${fmt(Math.min(...closes))}</b></div>`;
+ drawChart('yChart',[{label:'Close（Mock）',data:closes,color:'#38bdf8'},{label:'MA20',data:ma20.map(v=>v===null?closes[0]:v),color:'#f59e0b'}]);
+ document.getElementById('yCode').textContent=
+`# yfinance 程式碼（依原版文件組裝，僅供閱讀，本頁不執行、不連網）
+import yfinance as yf
+
+ticker = yf.Ticker("${sym}")
+hist = ticker.history(period="${period}", interval="${interval}", auto_adjust=${adj})
+print(hist.tail())
+
+# 其他常用屬性（原版）：
+# ticker.info            # 公司基本資料
+# ticker.dividends       # 股利歷史
+# ticker.splits          # 股票分割
+# ticker.financials      # 財務報表
+# ticker.option_chain()  # 選擇權鏈（美股為主）`;
+ const today=new Date();
+ document.getElementById('yTable').innerHTML=rows.slice(-15).map((r,i)=>{const idx=n-15+i;const d=new Date(today);d.setDate(d.getDate()-(14-i));return `<tr><td>${d.toISOString().slice(0,10)}</td><td>${fmt(r.o)}</td><td>${fmt(r.h)}</td><td>${fmt(r.l)}</td><td><b>${fmt(r.c)}</b></td><td>${r.v.toLocaleString()}</td><td>${ma20[idx]?fmt(ma20[idx]):'—'}</td></tr>`;}).join('');
+}
+function genMulti(){
+ const list=document.getElementById('yMulti').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
+ const period=document.getElementById('yPeriod').value,interval=document.getElementById('yInt').value;
+ const parsed=list.map(x=>{const p=parseSym(x);return p?`${x} → ${p.market}`:`${x} → 格式不明`;});
+ document.getElementById('yMultiCode').textContent=
+`# 多代號批次下載（組裝文字，不執行）
+import yfinance as yf
+data = yf.download(${JSON.stringify(list)}, period="${period}", interval="${interval}", group_by="ticker", auto_adjust=True)
+print(data.head())
+
+# 代號解析結果：
+# ${parsed.join('\n# ')}`;
+}
+runYf();genMulti();
+</script></body></html>
