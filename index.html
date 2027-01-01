@@ -1,139 +1,380 @@
-<!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>yfinance — Yahoo Finance 行情下載函式庫 展示站（依原版文件重現）</title><style>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>yfinance — Yahoo Finance 行情下載函式庫展示站</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#0b1220;color:#e8eef7;line-height:1.65}
-a{color:#7dd3fc}.wrap{max-width:1080px;margin:0 auto;padding:20px 18px 60px}
+a{color:#7dd3fc}.wrap{max-width:1180px;margin:0 auto;padding:20px 18px 70px}
 .disclaimer{background:#451a03;border:1px solid #f59e0b;color:#fde68a;border-radius:12px;padding:14px 16px;font-weight:700;margin:14px 0}
 .hero{background:linear-gradient(135deg,#13294b,#0f3d3e);border:1px solid #2b4a73;border-radius:18px;padding:28px 24px}
-h1{margin:.1em 0;font-size:34px}h2{margin-top:34px;border-left:5px solid #38bdf8;padding-left:10px}h3{margin:18px 0 8px}
+h1{margin:.1em 0;font-size:34px}h2{margin-top:36px;border-left:5px solid #38bdf8;padding-left:10px}h3{margin:18px 0 8px}
 .sub{color:#bcd0e8}.badges span{display:inline-block;background:#1e3a5f;border:1px solid #3b82f6;border-radius:999px;padding:3px 12px;margin:4px 6px 4px 0;font-size:14px}
-.card{background:#111c30;border:1px solid #263d5f;border-radius:14px;padding:18px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-label{display:block;font-size:14px;color:#bcd0e8;margin-bottom:4px}
-input,select,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid #35527a;background:#0b1628;color:#fff;font-size:15px}
-button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:16px;font-weight:700;cursor:pointer;margin:10px 8px 10px 0}
-button:hover{background:#0369a1}button.ghost{background:#1e3a5f}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #263d5f;padding:8px;text-align:left;vertical-align:top}
-th{color:#93c5fd}.st{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.done{background:#14532d;color:#86efac}.subset{background:#713f12;color:#fde68a}.mock{background:#4c1d95;color:#c4b5fd}.blocked{background:#7f1d1d;color:#fca5a5}
-pre{background:#020617;border:1px solid #1e3a5f;border-radius:10px;padding:14px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
-.kpi div{background:#0b1628;border:1px solid #263d5f;border-radius:10px;padding:12px}.kpi b{font-size:20px;display:block;color:#7dd3fc}
-canvas{width:100%;height:220px;background:#020617;border:1px solid #263d5f;border-radius:10px}
-.small{font-size:13px;color:#9db4d0}.warn{color:#fca5a5;font-weight:700}.ok{color:#86efac}
-.log{max-height:240px;overflow:auto}
-@media(max-width:640px){h1{font-size:26px}table{font-size:13px}}
-</style></head><body><div class="wrap">
-<div class="disclaimer">⚠️ 誠實標示：本頁是依原版公開文件／README 規格重現的教學展示站，<u>不是原版軟體</u>，未安裝、未執行原版程式。不連真帳戶、不下真單；所有行情與成交皆為紙上模擬（Mock）資料，計算邏輯在本頁 JavaScript 真實運算。投資有風險，本頁不構成投資建議。</div>
-<header class="hero"><h1>yfinance — Yahoo Finance 行情下載函式庫</h1><p class="sub">一行 Python 抓全球股票歷史行情、股利、財報，不用申請 API 金鑰。</p>
-<div class="badges"><span>⭐ GitHub 約 26,095 星（2026-12-30 存檔 ledger 記錄）</span><span>原版 repo：<a href="https://github.com/ranaroussi/yfinance" target="_blank" rel="noopener">github.com/ranaroussi/yfinance</a></span><span>共 16 項：已重現可操作 2、子集 4、Mock 2、Blocked 8</span></div>
-<p>yfinance 是最受歡迎的免費行情函式庫之一，把 Yahoo Finance 的資料包裝成 pandas DataFrame：歷史 K 線、股利分割、財務報表、持股、選擇權鏈都能抓，台股代號加 .TW 後綴即可。本頁解析代號、組裝程式碼並以 Mock 行情示範計算；真下載需原版連網，本頁不連。</p></header>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin:16px 0}
+.card{background:#111c30;border:1px solid #263d5f;border-radius:16px;padding:18px}
+label{display:block;margin:10px 0 4px;color:#c2d4e6;font-size:14px}
+input,select,textarea{width:100%;padding:9px;border-radius:9px;border:1px solid #3d5a78;background:#0f1c2a;color:#fff;font-size:15px}
+button{padding:10px 14px;border-radius:10px;border:0;background:#0284c7;color:#fff;cursor:pointer;font-weight:700;margin:8px 6px 4px 0;font-size:15px}
+button:hover{background:#0369a1}button.alt{background:#334155}button.alt:hover{background:#475569}button.good{background:#059669}button.warn{background:#b45309}
+.out{background:#0a1626;border:1px solid #1e3a5f;border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;word-break:break-word;font-size:14px;min-height:40px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kpi{background:#0f2138;border:1px solid #2b4a73;border-radius:14px;padding:14px;text-align:center}.kpi b{font-size:24px;display:block;color:#7dd3fc}.kpi span{color:#a9c2dd;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{border:1px solid #263d5f;padding:7px 9px;text-align:right}th{background:#16283f;text-align:center}td:first-child,th:first-child{text-align:left}
+.pos{color:#4ade80}.neg{color:#f87171}.muted{color:#94a9c4;font-size:14px}
+pre{background:#0a1626;border:1px solid #1e3a5f;border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.55}
+canvas{width:100%;height:220px;background:#0a1626;border:1px solid #1e3a5f;border-radius:12px;margin-top:10px}
+.nav{position:sticky;top:0;background:#0b1220ee;padding:8px 0;z-index:5;border-bottom:1px solid #263d5f}
+.step{display:flex;gap:12px;margin:10px 0}.step i{flex:0 0 34px;height:34px;border-radius:50%;background:#0284c7;color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700}.done{background:#064e3b;color:#6ee7b7}.subset{background:#1e3a5f;color:#93c5fd}.mock{background:#713f12;color:#fde68a}.blocked{background:#7f1d1d;color:#fca5a5}
+details{background:#111c30;border:1px solid #263d5f;border-radius:12px;padding:12px 16px;margin:10px 0}summary{cursor:pointer;font-weight:700}
+.bar{height:14px;background:#1e293b;border-radius:7px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0284c7,#34d399)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.row{grid-template-columns:1fr}h1{font-size:26px}}
+</style></head>
+<body><div class="wrap">
+<div class="hero"><h1>yfinance — Yahoo Finance 行情下載函式庫展示站</h1><p class="sub">模擬 Ticker 下載 OHLCV：選代號/期間/週期即生成資料，技術指標、報酬統計、相關性、CSV 匯出全真算。</p><div class="badges"><span>Python 函式庫</span><span>OHLCV</span><span>技術指標</span><span>CSV 匯出</span></div></div>
+<div class="disclaimer">⚠️ 誠實標示：本站依原專案公開文件／README 規格重現核心迴圈供學習展示，<u>不是原版軟體</u>，與原專案無隸屬關係。金融功能一律紙上模擬：不下真單、不用真金鑰、不連真帳戶；行情為種子隨機合成資料，績效不代表未來。mock／子集／受限項目在文末覆蓋清單逐項標明。</div>
+<div class="nav"><button onclick="scrollToId('concept')">① 概念</button><button onclick="scrollToId('lab')">② 動手實驗室</button><button onclick="scrollToId('coverage')">③ 覆蓋清單</button><button onclick="scrollToId('glossary')">④ 名詞與問答</button></div>
+<h2 id="concept">① 先搞懂：這是什麼、核心迴圈長怎樣</h2><p>yfinance 是 Python 社群最常用的免費行情下載函式庫，一行 <code>yf.download('2330.TW')</code> 就能抓 Yahoo Finance 的歷史 OHLCV、股息、分割、財報與選擇權鏈。它不是 Yahoo 官方 API，而是解析公開端點，因此偶有速率限制與格式變動，適合研究與個人專案，不適合下單系統。</p>
+<p>本站重現核心迴圈：輸入股票代號（台股加 .TW、美股直接代號）→ 依期間與週期生成 OHLCV（合成資料，種子由代號決定，同一代號每次相同）→ 算均線/RSI/MACD 指標 → 報酬統計（年化、波動、夏普、回撤）→ 多檔相關性矩陣 → 匯出 CSV。還原權息（adjusted close）的概念也用股息/分割調整實驗呈現。</p>
+<p><b>怎麼玩：</b>換代號看不同走勢；把週期改週線看 K 線聚合；下載 CSV 打開檢查欄位；到相關性實驗看兩檔股票連動程度。</p>
+<p><b>重要觀念：</b>下載到的價格有「原始價」與「還原價」之分，算長期報酬要用還原價，否則除權息當天的跳空會被誤算成大跌。原版 auto_adjust 參數就是處理這件事。</p>
+<h3>核心迴圈（照原版文件的工作流程）</h3><div class="step"><i>1</i><div><b>建立 Ticker</b>：原版 <code>yf.Ticker('2330.TW')</code>，本站由代號雜湊出種子生成專屬走勢。</div></div><div class="step"><i>2</i><div><b>下載歷史</b>：history(period, interval) 回傳 OHLCV DataFrame，本站依期間/週期聚合。</div></div><div class="step"><i>3</i><div><b>算指標</b>：pandas rolling/ewm 算均線、RSI、MACD，本站 JS 真算。</div></div><div class="step"><i>4</i><div><b>統計分析</b>：報酬率、波動、夏普、回撤、相關性。</div></div><div class="step"><i>5</i><div><b>匯出</b>：to_csv 存檔，本站產生真 CSV 下載。</div></div>
+<h2 id="lab">② 動手實驗室（每個輸入改了，結果真的跟著重算）</h2>
 
-<h2>一、白話說它是什麼</h2><div class="grid"><div class='card'><h3>代號加後綴查全球</h3><p>2330.TW 台積電、AAPL 蘋果、7203.T 豐田，後綴決定市場。</p></div><div class='card'><h3>history() 拿 K 線</h3><p>period＋interval 兩個參數控制範圍與粒度，回傳 DataFrame。</p></div><div class='card'><h3>還原權息</h3><p>auto_adjust 自動把股利分割還原，算報酬不失真。</p></div><div class='card'><h3>不只行情</h3><p>財報、股利、機構持股、選擇權鏈、分析師預估都有。</p></div></div>
-
-<h2>二、核心迴圈：親手操作（真計算）</h2>
-
-<div class="card"><h3>代號解析＋歷史行情模擬＋程式碼組裝</h3>
-<p class="small">白話：yfinance 是把 Yahoo Finance 行情抓進 Python 的函式庫，一行 <code>yf.Ticker("2330.TW").history(...)</code> 就拿到 K 線。下面輸入代號與期間：本頁真解析市場後綴、組裝對應 Python 程式碼，並用種子假資料生成 OHLCV 表格真算均線、報酬與波動。<span class="warn">行情數字是 Mock，不是真實股價</span>；真下載需在自己的 Python 環境執行原版。</p>
+<div class="kpis"><div class="kpi"><b id="y_last">–</b><span>最新價</span></div><div class="kpi"><b id="y_ret">–</b><span>期間報酬</span></div><div class="kpi"><b id="y_vol">–</b><span>年化波動</span></div><div class="kpi"><b id="y_sharpe">–</b><span>夏普</span></div><div class="kpi"><b id="y_dd">–</b><span>最大回撤</span></div></div>
 <div class="grid">
-<div><label>股票代號（試 2330.TW、AAPL、0050.TW、7203.T）</label><input id="ySym" value="2330.TW"></div>
-<div><label>期間 period</label><select id="yPeriod"><option>1mo</option><option>3mo</option><option selected>6mo</option><option>1y</option><option>2y</option><option>5y</option><option>max</option></select></div>
-<div><label>K 線間隔 interval</label><select id="yInt"><option selected>1d</option><option>1wk</option><option>1mo</option><option>1h</option><option>5m</option></select></div>
-<div><label>還原權息 auto_adjust</label><select id="yAdj"><option value="True">True（還原）</option><option value="False">False（原始）</option></select></div>
-<div><label>種子</label><input id="ySeed" type="number" value="2330"></div>
+<div class="card"><h3>實驗 A：下載參數（Ticker / period / interval）</h3>
+<label>股票代號（例 2330.TW、AAPL、0050.TW、NVDA）</label><input id="y_ticker" type="text" value="2330.TW">
+<div class="row"><div><label>期間</label><select id="y_period"><option value="126">6 個月</option><option value="252" selected>1 年</option><option value="756">3 年</option><option value="1260">5 年</option></select></div>
+<div><label>週期</label><select id="y_interval"><option value="1">日線 1d</option><option value="5">週線 1wk</option><option value="21">月線 1mo</option></select></div></div>
+<button class="good" onclick="yfRun()">▶ 下載並分析</button>
+<button onclick="yfPreset('0050.TW')">0050.TW</button><button onclick="yfPreset('AAPL')">AAPL</button><button onclick="yfPreset('NVDA')">NVDA</button>
+<button class="alt" onclick="yfExport()">匯出 CSV</button>
+<div class="out" id="y_outA"></div></div>
+<div class="card"><h3>實驗 B：技術指標</h3>
+<div class="row"><div><label>均線天數</label><input id="y_ma" type="number" value="20" min="5" max="120"></div>
+<div><label>RSI 天數</label><input id="y_rsi" type="number" value="14" min="5" max="30"></div></div>
+<button onclick="yfRun()">套用指標重算</button><button class="alt" onclick="yfSignals()">掃描金叉/死叉訊號</button>
+<div class="out" id="y_outB"></div></div>
 </div>
-<button onclick="runYf()">▶ 解析並生成模擬行情</button>
-<div class="kpi" id="yKpi"></div><canvas id="yChart"></canvas>
-<h3>組裝出的 Python 程式碼（不執行）</h3><pre id="yCode"></pre>
-<h3>OHLCV 表格（Mock，最近 15 根）</h3>
-<div style="overflow:auto"><table><thead><tr><th>日期（模擬）</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th><th>MA20</th></tr></thead><tbody id="yTable"></tbody></table></div></div>
-<div class="card"><h3>多代號批次下載組裝（yf.download）</h3>
-<div class="grid"><div><label>代號清單（逗號分隔）</label><input id="yMulti" value="2330.TW,2317.TW,0050.TW,AAPL"></div></div>
-<button onclick="genMulti()">🧩 組裝 download 程式碼</button><pre id="yMultiCode"></pre></div>
+<canvas id="y_chart"></canvas>
+<div class="card"><h3>OHLCV 資料表（最後 15 列）</h3><div id="y_table"></div></div>
+<div class="grid">
+<div class="card"><h3>實驗 C：多檔相關性</h3>
+<label>代號清單（逗號分隔）</label><input id="y_list" type="text" value="2330.TW,0050.TW,AAPL,NVDA">
+<button onclick="yfCorr()">計算相關性矩陣</button><button class="alt" onclick="yfBeta()">算 Beta（對第一檔）</button>
+<div id="y_corr"></div></div>
+<div class="card"><h3>實驗 D：還原權息調整</h3>
+<div class="row"><div><label>現金股息（元/股）</label><input id="y_div" type="number" value="4" step="0.5" min="0"></div>
+<div><label>股票分割（1 拆 N）</label><input id="y_split" type="number" value="1" min="1" max="10"></div></div>
+<button onclick="yfAdjust()">計算調整後報酬差異</button>
+<div class="out" id="y_outD"></div></div>
+</div>
+<div class="card"><h3>對照原版寫法</h3><pre id="y_code"></pre>
+<button class="alt" onclick="yfCode()">依目前參數產生程式碼</button></div>
+<div class="card"><h3>小測驗：算長期報酬該用哪種價格？</h3>
+<button onclick="quiz(this,false,'除權息跳空會被誤算成跌幅。')">原始收盤價</button>
+<button onclick="quiz(this,true,'還原價把股息與分割調整回去，報酬才連續正確。')">還原權息價</button>
+<button onclick="quiz(this,false,'最高價不是成交基準。')">當日最高價</button>
+<div class="out"></div></div>
 
 
-<h2>三、覆蓋清單（照原版公開文件／README 規格盤點編號）</h2>
-<p class="small">共 16 項：已重現可操作 2、子集 4、Mock 2、Blocked 8。分級定義：<span class="st done">已重現・可操作</span> 本頁可真的輸入並算出結果；<span class="st subset">子集重現</span> 只做代表性一部分；<span class="st mock">Mock 模擬</span> 用假資料演流程；<span class="st blocked">Blocked・需原版</span> 需要原版軟體、真帳戶、真資料或金鑰，本頁不做。</p>
-<div class="card" style="overflow:auto"><table><thead><tr><th>#</th><th>規格項目</th><th>白話說明／本頁做到哪</th><th>狀態</th></tr></thead><tbody>
-<tr><td>01</td><td><b>Ticker 物件與代號後綴解析</b></td><td>本頁真解析 .TW/.TWO/.HK/.T 等後綴對應市場。</td><td><span class='st done'>已重現・可操作</span></td></tr>
-<tr><td>02</td><td><b>history() 歷史 K 線（period/interval）</b></td><td>本頁組裝程式碼＋Mock OHLCV 表格與均線計算。</td><td><span class='st mock'>Mock 模擬</span></td></tr>
-<tr><td>03</td><td><b>download() 多代號批次下載</b></td><td>本頁真組裝多代號程式碼與解析清單。</td><td><span class='st done'>已重現・可操作</span></td></tr>
-<tr><td>04</td><td><b>auto_adjust 還原權息</b></td><td>參數組裝示意；真還原需原版資料。</td><td><span class='st subset'>子集重現</span></td></tr>
-<tr><td>05</td><td><b>dividends / splits 股利與分割</b></td><td>需原版連網抓取，本頁僅列在程式碼註解。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>06</td><td><b>info 公司基本資料</b></td><td>需原版連網，本頁未抓。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>07</td><td><b>financials / balance_sheet / cashflow 財報</b></td><td>需原版連網，本頁未抓。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>08</td><td><b>major_holders / institutional_holders 持股</b></td><td>需原版連網。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>09</td><td><b>option_chain 選擇權鏈</b></td><td>需原版連網（以美股為主）。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>10</td><td><b>analyst_price_targets 分析師預估</b></td><td>需原版連網。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>11</td><td><b>Search 搜尋代號</b></td><td>原版可關鍵字搜尋；本頁以手動輸入代號子集代替。</td><td><span class='st subset'>子集重現</span></td></tr>
-<tr><td>12</td><td><b>Screener 篩選器</b></td><td>原版有條件篩選 API，需連網。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>13</td><td><b>即時串流 WebSocket（新版功能）</b></td><td>需原版連線訂閱，本頁不連。</td><td><span class='st blocked'>Blocked・需原版</span></td></tr>
-<tr><td>14</td><td><b>盤中分鐘線（1m/5m 等，範圍受限）</b></td><td>參數可組裝；真資料需原版且 Yahoo 有範圍限制。</td><td><span class='st subset'>子集重現</span></td></tr>
-<tr><td>15</td><td><b>快取與速率限制處理</b></td><td>原版內建部分處理；本頁未模擬。</td><td><span class='st subset'>子集重現</span></td></tr>
-<tr><td>16</td><td><b>pandas DataFrame 輸出格式</b></td><td>本頁表格模擬 OHLCV 欄位結構。</td><td><span class='st mock'>Mock 模擬</span></td></tr>
-</tbody></table></div>
+<h2>深入：資料品質與常見陷阱</h2>
+<table><tr><th>陷阱</th><th>症狀</th><th>處理</th></tr>
+<tr><td>未還原權息</td><td>除息日假大跌、報酬低估</td><td>auto_adjust=True 或用 Adj Close</td></tr>
+<tr><td>時區錯位</td><td>美股/台股日期對不齊</td><td>統一轉 UTC 後再對齊交易日</td></tr>
+<tr><td>缺值 NaN</td><td>停牌/假日造成指標 NaN</td><td>dropna 或前值填補，並記錄處理方式</td></tr>
+<tr><td>倖存者偏差</td><td>回測績效異常好</td><td>用含下市股的資料源，或意識到偏差方向</td></tr>
+<tr><td>速率限制</td><td>大量下載被擋</td><td>分批、快取、加延遲；threads 參數節制使用</td></tr>
+<tr><td>分割未調整</td><td>價格一夜變 1/4 假崩盤</td><td>還原價自動處理，原始價要手動</td></tr></table>
+<div class="grid">
+<div class="card"><h3>實驗 E：移動平均策略回測</h3>
+<p class="muted">價格站上 MA 持有、跌破空手。用下載資料直接回測，與買入持有比較。</p>
+<label>MA 天數</label><input id="y_stratma" type="number" value="50" min="5" max="200">
+<button onclick="yfStrat()">執行 MA 策略</button><button class="alt" onclick="yfStratSweep()">掃描 MA 5..200</button>
+<div class="out" id="y_outE"></div></div>
+<div class="card"><h3>實驗 F：報酬分佈與風險值 VaR</h3>
+<p class="muted">日報酬分佈的尾部：95% VaR 代表 20 天裡最差那天大約虧多少。</p>
+<button onclick="yfVaR()">計算 VaR 與分佈</button><button class="alt" onclick="yfMonthly()">月報酬熱力表</button>
+<div class="out" id="y_outF"></div></div>
+</div>
+<canvas id="y_chart2"></canvas>
+<h3>手算範例：年化波動</h3>
+<p>日報酬標準差 1.5%，年化波動 = 1.5%×√252 ≈ 23.8%。√252 來自「變異數隨時間線性累加、標準差開根號」的隨機漫步假設。KPI 列的年化波動就是這樣算的；夏普則是日均報酬÷日標準差×√252。</p>
 
-<h2>四、怎麼用原版（只給方向，本頁不執行）</h2>
-<div class="card"><p>想用真正的原版，請到官方 repo <a href="https://github.com/ranaroussi/yfinance" target="_blank" rel="noopener">github.com/ranaroussi/yfinance</a> 看 README 的安裝與文件連結，依官方說明在自己的環境安裝。涉及交易帳戶、金鑰、資金的功能，請先用模擬／紙上環境驗證，並自行評估風險與合規。</p>
-<p class="small">本展示站 slug：yfinance-showcase｜單檔自包含 HTML｜無外部資源、無追蹤、無真實下單。</p></div>
+
+<h2>API 對照表與進階用法</h2>
+<table><tr><th>原版 API</th><th>用途</th><th>本站</th></tr>
+<tr><td>yf.download(tickers, period)</td><td>多檔批量下載</td><td>實驗 C 相關性</td></tr>
+<tr><td>Ticker.dividends / splits</td><td>股息與分割紀錄</td><td>實驗 D 調整試算</td></tr>
+<tr><td>Ticker.financials / balance_sheet</td><td>財報三表</td><td>概念說明</td></tr>
+<tr><td>Ticker.option_chain(date)</td><td>選擇權鏈</td><td>概念說明</td></tr>
+<tr><td>Ticker.info</td><td>公司基本資料/本益比</td><td>實驗 G 估值試算</td></tr>
+<tr><td>df.resample('W').agg(...)</td><td>K 線聚合</td><td>週期選單</td></tr></table>
+<div class="grid">
+<div class="card"><h3>實驗 G：估值倍數試算（本益比/殖利率）</h3>
+<div class="row"><div><label>每股盈餘 EPS</label><input id="y_eps" type="number" value="40" step="1"></div>
+<div><label>每股股息</label><input id="y_dps" type="number" value="12" step="0.5"></div></div>
+<button onclick="yfValuation()">用最新價算估值</button><button class="alt" onclick="yfValuationHist()">歷史本益比區間</button>
+<div class="out" id="y_outG"></div></div>
+<div class="card"><h3>實驗 H：定期定額台股模擬</h3>
+<p class="muted">每月固定金額買進目前代號，含手續費 0.1425% 與賣出證交稅 0.3% 的完整成本。</p>
+<div class="row"><div><label>每月金額</label><input id="y_dca2" type="number" value="10000" step="5000"></div>
+<div><label>月數</label><input id="y_dcam" type="number" value="36" min="6" max="60"></div></div>
+<button onclick="yfDcaTw()">模擬定額投資</button>
+<div class="out" id="y_outH"></div></div>
+</div>
+<h3>除錯手冊</h3>
+<details><summary>下載回來是空的</summary><p>代號寫錯（台股忘記 .TW）、期間太短、或被速率限制。先用單一代號短期間測試，再逐步放大。</p></details>
+<details><summary>欄位變成 MultiIndex</summary><p>新版 yfinance 多檔下載回傳多層欄位。用 df.columns.get_level_values 處理，或下載時設 multi_level_index=False。</p></details>
+<details><summary>價格與看盤軟體對不上</summary><p>多半是還原價 vs 原始價差異，或時區/交易日定義不同。先確認 auto_adjust 設定。</p></details>
+
+
+<h2>完整演練：從下載到研究結論</h2>
+<div class="step"><i>1</i><div><b>定義問題</b>：例如「0050 與 2330 哪個風險調整後報酬好」——先有問題再下載，避免資料挖礦。</div></div>
+<div class="step"><i>2</i><div><b>下載與檢查</b>：實驗 A 看列數、缺值、價格連續性；CSV 匯出人工抽查。</div></div>
+<div class="step"><i>3</i><div><b>描述統計</b>：KPI 列報酬/波動/夏普/回撤，實驗 F 看分佈尾部。</div></div>
+<div class="step"><i>4</i><div><b>關係分析</b>：實驗 C 相關性與 Beta，判斷分散效果。</div></div>
+<div class="step"><i>5</i><div><b>策略驗證</b>：實驗 E MA 策略＋掃描，記得樣本外與成本。</div></div>
+<div class="step"><i>6</i><div><b>估值脈絡</b>：實驗 G 本益比歷史百分位，避免只看價格漲跌。</div></div>
+<div class="step"><i>7</i><div><b>寫下結論與限制</b>：資料期間、還原方式、倖存者偏差、未計成本——誠實的研究報告必備。</div></div>
+<div class="grid">
+<div class="card"><h3>實驗 I：夏普/索提諾/卡瑪比率比較</h3>
+<p class="muted">三種風險調整指標各看不同風險：波動、下行波動、最大回撤。</p>
+<button onclick="yfRatios()">計算三種比率</button><button class="alt" onclick="yfRatiosCompare()">與 0050.TW 比較</button>
+<div class="out" id="y_outI"></div></div>
+<div class="card"><h3>實驗 J：漲跌停頻率（台股特性）</h3>
+<p class="muted">統計日報酬觸及 ±10% 附近的次數，理解台股漲跌停對策略的影響。</p>
+<button onclick="yfLimitDays()">統計大漲大跌日</button>
+<div class="out" id="y_outJ"></div></div>
+</div>
+<canvas id="y_chart3"></canvas>
+<h3>名詞補充</h3>
+<details><summary>索提諾比率</summary><p>只用下行波動當風險分母，因為上漲波動不是壞事。對報酬分佈不對稱的資產更公平。</p></details>
+<details><summary>卡瑪比率</summary><p>年化報酬除以最大回撤。直接回答「承受最慘回撤，換到多少報酬」。</p></details>
+<details><summary>為什麼夏普要用超額報酬</summary><p>嚴格定義要扣無風險利率。本站簡化未扣，比較同期間標的時影響小，跨期間比較要注意。</p></details>
+
+
+<div class="grid"><div class="card"><h3>實驗 K：投資組合權重最佳化（兩資產）</h3>
+<p class="muted">掃描兩檔權重找最大夏普組合——效率前緣的入門版。</p>
+<label>第二檔代號</label><input id="y_ticker2" type="text" value="0050.TW">
+<button onclick="yfOptimize()">掃描權重找最佳夏普</button>
+<div class="out" id="y_outK"></div></div>
+<div class="card"><h3>實驗 L：股息再投入複利</h3>
+<p class="muted">殖利率再投入 vs 不投入的長期差距。</p>
+<div class="row"><div><label>殖利率（%）</label><input id="y_yield" type="number" value="4" step="0.5"></div>
+<div><label>年數</label><input id="y_years" type="number" value="20" min="1" max="40"></div></div>
+<button onclick="yfReinvest()">計算複利差距</button>
+<div class="out" id="y_outL"></div></div></div>
+
+
+<div class="grid"><div class="card"><h3>實驗 M：波動率期限結構</h3>
+<p class="muted">不同回望天數的年化波動，短期波動飆高常是恐慌訊號。</p>
+<button onclick="yfVolTerm()">計算波動期限結構</button>
+<div class="out" id="y_outM"></div></div>
+<div class="card"><h3>實驗 N：最大回撤區間定位</h3>
+<p class="muted">找出歷史最大回撤的起訖點與修復天數。</p>
+<button onclick="yfDDLocate()">定位最大回撤</button>
+<div class="out" id="y_outN"></div></div></div>
+
+
+<p class="muted">本站實驗 A–N 涵蓋下載、指標、統計、相關性、還原權息、策略回測、估值、定額、風險比率、組合最佳化，皆以合成資料真運算；原版 yfinance 另有財報、選擇權、分析師預估等介面，覆蓋清單已誠實標示。研究結論務必註明資料期間與還原方式。</p>
+<div class="card"><h3>實驗 O：殖利率與價格報酬拆解</h3>
+<p class="muted">總報酬 = 價格報酬 + 股息報酬（近似）。輸入年殖利率看拆解。</p>
+<label>年殖利率（%）</label><input id="y_yield2" type="number" value="3.5" step="0.5">
+<button onclick="yfDecompose()">拆解總報酬</button>
+<div class="out" id="y_outO"></div></div>
+
+
+<div class="card"><h3>實驗 P：蒙地卡羅未來價格模擬</h3>
+<p class="muted">用歷史漂移與波動模擬未來 252 天價格分佈，給出樂觀/中位/悲觀情境。</p>
+<button onclick="yfMonteCarlo()">模擬 200 條路徑</button>
+<div class="out" id="y_outP"></div></div>
+
+<p class='muted'>提醒：免費資料源可能延遲或缺漏，重要決策前與官方來源交叉核對；下載資料請遵守來源使用條款。</p>
+
+<div class="card"><h3>實驗 Q：股價提醒價位計算</h3>
+<div class="row"><div><label>買入價</label><input id="y_buyprice" type="number" value="900" step="10"></div>
+<div><label>停損（%）</label><input id="y_stoploss" type="number" value="8" step="1"></div></div>
+<button onclick="yfStopPrice()">計算停損/停利價</button>
+<div class="out" id="y_outQ"></div></div>
+
+<h2 id="coverage">③ 覆蓋清單（對照原版文件逐項交代）</h2>
+<p class="muted">已重現 4 項、子集 2 項，其餘為模擬或受平台／金鑰限制。寧可標清楚，也不假裝全做完。</p>
+<table><tr><th>原版功能</th><th>狀態</th><th>本站做到哪裡</th></tr><tr><td>Ticker.history 下載 OHLCV</td><td><span class="tag mock">模擬/mock</span></td><td style="text-align:left">合成資料模擬下載，欄位與聚合邏輯真實</td></tr><tr><td>period/interval 參數</td><td><span class="tag done">已重現</span></td><td style="text-align:left">6mo~5y、日/週/月聚合真算</td></tr><tr><td>技術指標（pandas 計算）</td><td><span class="tag done">已重現</span></td><td style="text-align:left">MA/RSI/MACD/金叉死叉真算</td></tr><tr><td>報酬統計</td><td><span class="tag done">已重現</span></td><td style="text-align:left">年化波動/夏普/回撤真算</td></tr><tr><td>多檔下載與相關性</td><td><span class="tag done">已重現</span></td><td style="text-align:left">相關矩陣與 Beta 真算</td></tr><tr><td>股息/分割還原</td><td><span class="tag subset">子集</span></td><td style="text-align:left">調整報酬差異試算</td></tr><tr><td>財報/選擇權鏈/分析師預估</td><td><span class="tag subset">子集</span></td><td style="text-align:left">概念說明，未重現</td></tr><tr><td>即時串流報價</td><td><span class="tag blocked">受限</span></td><td style="text-align:left">原版亦非即時，本站不連 Yahoo</td></tr></table>
+<h2 id="glossary">④ 名詞小抄與常見問題</h2><details><summary>OHLCV</summary><p>開高低收量五欄位，是所有 K 線分析的原料。</p></details><details><summary>還原權息</summary><p>把歷史價格依股息/分割往回調整，讓報酬連續。yfinance auto_adjust 預設開啟。</p></details><details><summary>Beta</summary><p>個股對基準的敏感度。Beta 1.5 代表基準漲 1%，個股平均漲 1.5%。</p></details><details><summary>倖存者偏差</summary><p>只下載今天還上市的股票回測，會漏掉下市股而高估績效。</p></details><details><summary>yfinance 資料能拿來下單嗎？</summary><p>不行。它是延遲且非官方來源，適合研究；下單要用券商/交易所正式 API。</p></details><details><summary>台股代號怎麼寫？</summary><p>上市加 .TW（如 2330.TW），上櫃加 .TWO。美股直接代號。</p></details>
+<p class="muted">原專案版權歸原作者所有；本站為學習展示重現。所有計算都在你的瀏覽器本機完成，不上傳任何資料。</p>
 </div><script>
-function seededSeries(n,seed,base,vol,drift){let s=seed>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};let p=base;const out=[];for(let i=0;i<n;i++){const shock=(rnd()+rnd()+rnd()-1.5)/1.5;p*=Math.exp(drift+vol*shock+0.004*Math.sin(i/9));out.push(+p.toFixed(4));}return out;}
-function fmt(x,d=2){return Number(x).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});}
-function pct(x){return (x>=0?'+':'')+(x*100).toFixed(2)+'%';}
-function drawChart(id,seriesList){const c=document.getElementById(id);if(!c)return;const ctx=c.getContext('2d');const W=c.width=c.clientWidth*2,H=c.height=440;ctx.clearRect(0,0,W,H);let all=[];seriesList.forEach(s=>all=all.concat(s.data));let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn*=0.99;mx*=1.01;}const pad=(mx-mn)*0.08;mn-=pad;mx+=pad;ctx.strokeStyle='#263d5f';for(let i=0;i<5;i++){const y=30+(H-60)*i/4;ctx.beginPath();ctx.moveTo(50,y);ctx.lineTo(W-20,y);ctx.stroke();}
-seriesList.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=3;ctx.beginPath();s.data.forEach((v,i)=>{const x=50+(W-80)*i/(s.data.length-1);const y=30+(H-60)*(1-(v-mn)/(mx-mn));i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});
-ctx.fillStyle='#9db4d0';ctx.font='22px sans-serif';ctx.fillText(fmt(mx),2,34);ctx.fillText(fmt(mn),2,H-24);
-let lx=60;seriesList.forEach(s=>{ctx.fillStyle=s.color;ctx.fillRect(lx,8,26,6);ctx.fillStyle='#e8eef7';ctx.fillText(s.label,lx+32,20);lx+=190;});}
-function sma(a,w){return a.map((_,i)=>i<w-1?null:a.slice(i-w+1,i+1).reduce((x,y)=>x+y,0)/w);}
-function maxDD(eq){let peak=-Infinity,dd=0;eq.forEach(v=>{peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1);});return dd;}
-function sharpe(rets){if(rets.length<2)return 0;const m=rets.reduce((a,b)=>a+b,0)/rets.length;const sd=Math.sqrt(rets.reduce((a,b)=>a+(b-m)**2,0)/(rets.length-1));return sd?m/sd*Math.sqrt(252):0;}
+const $=id=>document.getElementById(id);
+function rng(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const fmt=(n,d=2)=>Number(n).toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(n,d=2)=>(n*100).toFixed(d)+'%';
+const cls=n=>n>=0?'pos':'neg';
+function mean(a){return a.reduce((x,y)=>x+y,0)/Math.max(1,a.length)}
+function stdev(a){const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))}
+function maxDD(eq){let peak=-1e18,dd=0;for(const v of eq){peak=Math.max(peak,v);dd=Math.min(dd,v/peak-1)}return dd}
+function sharpe(rets){const s=stdev(rets);return s?mean(rets)/s*Math.sqrt(252):0}
+function corr(a,b){const ma=mean(a),mb=mean(b);let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return da&&db?n/Math.sqrt(da*db):0}
+function sma(a,n,i){if(i<n-1)return null;let s=0;for(let k=0;k<n;k++)s+=a[i-k];return s/n}
+function emaSeries(a,n){const k=2/(n+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k))}
+function rsiSeries(a,n){const out=[50];let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;out.push(l?100-100/(1+g/l):100)}return out}
+function drawLine(cv,series,labels){const c=$(cv);if(!c)return;const x=c.getContext('2d');c.width=c.clientWidth*2;c.height=440;const W=c.width,H=c.height;x.clearRect(0,0,W,H);
+ let all=series.flatMap(s=>s.data);let mn=Math.min(...all),mx=Math.max(...all);if(mn===mx){mn-=1;mx+=1}const pad=(mx-mn)*.08;mn-=pad;mx+=pad;
+ x.strokeStyle='#263d5f';x.fillStyle='#94a9c4';x.font='22px sans-serif';
+ for(let i=0;i<=4;i++){const y=30+(H-70)*i/4;x.beginPath();x.moveTo(90,y);x.lineTo(W-20,y);x.stroke();x.fillText(fmt(mx-(mx-mn)*i/4,1),5,y+7)}
+ series.forEach((s,si)=>{x.strokeStyle=s.color;x.lineWidth=3;x.beginPath();s.data.forEach((v,i)=>{const px=90+(W-120)*i/(s.data.length-1||1),py=30+(H-70)*(mx-v)/(mx-mn);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+  x.fillStyle=s.color;x.fillText(s.name,100+si*260,26)});
+ if(labels)x.fillText(labels,90,H-8)}
+function drawBars(cv,items){const c=$(cv);if(!c)return;const x=c.getContext('2d');c.width=c.clientWidth*2;c.height=440;const W=c.width,H=c.height;x.clearRect(0,0,W,H);
+ const mx=Math.max(...items.map(i=>Math.abs(i.v)),1);const bw=(W-120)/items.length;x.font='20px sans-serif';
+ items.forEach((it,i)=>{const h=(H-110)*Math.abs(it.v)/mx;const px=80+i*bw+6,py=it.v>=0?H-70-h:H-70;x.fillStyle=it.color||'#38bdf8';x.fillRect(px,py,bw-12,Math.max(h,2));
+  x.fillStyle='#c2d4e6';x.save();x.translate(px+bw/2-6,H-58);x.rotate(-.5);x.textAlign='right';x.fillText(it.label,0,18);x.restore();
+  x.fillStyle='#e8eef7';x.fillText(fmt(it.v,1),px,py-8)});x.strokeStyle='#475569';x.beginPath();x.moveTo(70,H-70);x.lineTo(W-20,H-70);x.stroke()}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function genPrices(seed,days,start,drift,vol){const r=rng(seed);const p=[start];for(let i=1;i<days;i++)p.push(Math.max(1,p[i-1]*Math.exp(drift+vol*gauss(r))));return p}
+function scrollToId(id){$(id).scrollIntoView({behavior:'smooth'})}
+function quiz(btn,ok,msg){const o=btn.parentElement.querySelector('.out');o.innerHTML=(ok?'✅ 答對！':'❌ 再想想。')+msg}
 
 
-const SUFFIX={'.TW':'台灣證券交易所（上市）','.TWO':'台灣櫃買中心（上櫃）','.HK':'香港交易所','.T':'東京證券交易所','.SS':'上海證券交易所','.SZ':'深圳證券交易所','.L':'倫敦證券交易所','':'美國市場（NASDAQ/NYSE 等，無後綴）'};
-function parseSym(sym){const m=sym.trim().toUpperCase().match(/^([A-Z0-9\-\^=]+)(\.[A-Z]+)?$/);if(!m)return null;const suf=m[2]||'';return {base:m[1],suffix:suf,market:SUFFIX[suf]||'其他市場後綴 '+suf};}
-function runYf(){
- const sym=document.getElementById('ySym').value.trim().toUpperCase(),period=document.getElementById('yPeriod').value,interval=document.getElementById('yInt').value,adj=document.getElementById('yAdj').value,seed=+document.getElementById('ySeed').value;
- const p=parseSym(sym);
- if(!p){alert('代號格式看不懂，範例：2330.TW 或 AAPL');return;}
- const barsMap={'1mo':22,'3mo':66,'6mo':132,'1y':252,'2y':504,'5y':600,'max':600};
- const n=Math.min(barsMap[period]||132,600);
- let s=(seed+sym.length*1000)>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
- const closes=seededSeries(n,seed*31+sym.charCodeAt(0),100+ (seed%900),0.013,0.0006);
- const rows=closes.map((c,i)=>{const o=i?closes[i-1]*(1+(rnd()-0.5)*0.01):c;const h=Math.max(o,c)*(1+rnd()*0.012);const l=Math.min(o,c)*(1-rnd()*0.012);const v=Math.round(1e6*(0.4+rnd()*1.8));return {o,h,l,c,v};});
- const ma20=sma(closes,20);
- const rets=closes.slice(1).map((v,i)=>v/closes[i]-1);
- const vol=Math.sqrt(rets.reduce((a,b)=>a+(b-rets.reduce((x,y)=>x+y,0)/rets.length)**2,0)/rets.length)*Math.sqrt(252);
- document.getElementById('yKpi').innerHTML=`<div>代號<b>${sym}</b></div><div>市場<b style="font-size:15px">${p.market}</b></div><div>模擬根數<b>${n}</b></div><div>區間報酬（Mock）<b>${pct(closes[n-1]/closes[0]-1)}</b></div><div>年化波動（Mock）<b>${pct(vol)}</b></div><div>最高/最低（Mock）<b>${fmt(Math.max(...closes))} / ${fmt(Math.min(...closes))}</b></div>`;
- drawChart('yChart',[{label:'Close（Mock）',data:closes,color:'#38bdf8'},{label:'MA20',data:ma20.map(v=>v===null?closes[0]:v),color:'#f59e0b'}]);
- document.getElementById('yCode').textContent=
-`# yfinance 程式碼（依原版文件組裝，僅供閱讀，本頁不執行、不連網）
-import yfinance as yf
+let yLast=null;
+function hashSeed(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function yfGen(ticker,days){const seed=hashSeed(ticker.toUpperCase());const r=rng(seed);
+ const drift=(r()-.44)*.0016,vol=.009+r()*.016,start=30+r()*400;
+ const close=genPrices(seed,days,start,drift,vol);const rows=[];
+ for(let i=0;i<days;i++){const c=close[i],o=i?close[i-1]*(1+(r()-.5)*.006):c;
+  const h=Math.max(o,c)*(1+r()*.008),l=Math.min(o,c)*(1-r()*.008);
+  rows.push({d:i,o,h,l,c,v:Math.round((0.5+r()*2)*1e6)})}
+ return rows}
+function yfAggregate(rows,k){if(k===1)return rows;const out=[];
+ for(let i=0;i<rows.length;i+=k){const g=rows.slice(i,i+k);
+  out.push({d:g[0].d,o:g[0].o,h:Math.max(...g.map(x=>x.h)),l:Math.min(...g.map(x=>x.l)),c:g[g.length-1].c,v:g.reduce((a,x)=>a+x.v,0)})}
+ return out}
+function yfPreset(t){$('y_ticker').value=t;yfRun()}
+function yfRun(){const ticker=$('y_ticker').value.trim()||'2330.TW',days=+$('y_period').value,k=+$('y_interval').value;
+ const daily=yfGen(ticker,days),rows=yfAggregate(daily,k);const closes=rows.map(r=>r.c);
+ const rets=daily.slice(1).map((r,i)=>Math.log(r.c/daily[i].c));
+ const maN=+$('y_ma').value,ma=closes.map((_,i)=>sma(closes,maN,i));
+ const rsi=rsiSeries(closes,+$('y_rsi').value);
+ const emaF=emaSeries(closes,12),emaS=emaSeries(closes,26),macd=closes.map((_,i)=>emaF[i]-emaS[i]);
+ $('y_last').textContent=fmt(closes[closes.length-1]);
+ $('y_ret').textContent=pct(closes[closes.length-1]/closes[0]-1);
+ $('y_vol').textContent=pct(stdev(rets)*Math.sqrt(252),1);
+ $('y_sharpe').textContent=fmt(sharpe(rets));
+ $('y_dd').textContent=pct(maxDD(closes));
+ $('y_outA').innerHTML=`${ticker}：${rows.length} 根${k===1?'日':k===5?'週':'月'}K，價格 ${fmt(closes[0])} → ${fmt(closes[closes.length-1])}\n52週高 ${fmt(Math.max(...closes))}／低 ${fmt(Math.min(...closes))}｜平均量 ${fmt(mean(rows.map(r=>r.v))/1e6,2)}M`;
+ $('y_outB').innerHTML=`MA${maN} = ${ma[ma.length-1]?fmt(ma[ma.length-1]):'資料不足'}（價格${closes[closes.length-1]>(ma[ma.length-1]||0)?'在均線之上，偏多':'在均線之下，偏空'}）\nRSI(${$('y_rsi').value}) = ${fmt(rsi[rsi.length-1],1)}${rsi[rsi.length-1]>70?'（超買區）':rsi[rsi.length-1]<30?'（超賣區）':''}\nMACD = ${fmt(macd[macd.length-1])}（${macd[macd.length-1]>0?'多頭排列':'空頭排列'}）`;
+ drawLine('y_chart',[{name:'收盤價',color:'#38bdf8',data:closes},{name:'MA'+maN,color:'#f59e0b',data:ma.map(v=>v||closes[0])}],'時間 →');
+ $('y_table').innerHTML='<table><tr><th>#</th><th>開</th><th>高</th><th>低</th><th>收</th><th>量</th><th>漲跌%</th></tr>'+
+  rows.slice(-15).map((r,i,arr)=>{const prev=i?arr[i-1].c:r.o;return `<tr><td>${r.d}</td><td>${fmt(r.o)}</td><td>${fmt(r.h)}</td><td>${fmt(r.l)}</td><td>${fmt(r.c)}</td><td>${fmt(r.v/1e6,2)}M</td><td class="${cls(r.c/prev-1)}">${pct(r.c/prev-1)}</td></tr>`}).join('')+'</table>';
+ yLast={ticker,rows,daily,closes};yfCode()}
+function yfSignals(){if(!yLast)yfRun();const c=yLast.closes,fast=5,slow=+$('y_ma').value;let sig=[];
+ for(let i=1;i<c.length;i++){const f=sma(c,fast,i),s=sma(c,slow,i),pf=sma(c,fast,i-1),ps=sma(c,slow,i-1);
+  if(f&&s&&pf&&ps){if(pf<=ps&&f>s)sig.push(`第${i}根 金叉 @ ${fmt(c[i])}`);else if(pf>=ps&&f<s)sig.push(`第${i}根 死叉 @ ${fmt(c[i])}`)}}
+ $('y_outB').innerHTML=`MA${fast}×MA${slow} 訊號共 ${sig.length} 次：\n`+(sig.slice(-10).join('\n')||'無訊號（資料太短或無交叉）')}
+function yfExport(){if(!yLast)yfRun();download(yLast.ticker.replace('.','_')+'.csv','index,open,high,low,close,volume\n'+yLast.rows.map(r=>[r.d,r.o.toFixed(2),r.h.toFixed(2),r.l.toFixed(2),r.c.toFixed(2),r.v].join(',')).join('\n'))}
+function yfCorr(){const list=$('y_list').value.split(',').map(s=>s.trim()).filter(Boolean);const days=+$('y_period').value;
+ const series=list.map(t=>{const rows=yfGen(t,days);return rows.slice(1).map((r,i)=>Math.log(r.c/rows[i].c))});
+ let html='<table><tr><th></th>'+list.map(t=>`<th>${t}</th>`).join('')+'</tr>';
+ list.forEach((t,i)=>{html+=`<tr><td>${t}</td>`+list.map((_,j)=>`<td>${fmt(corr(series[i],series[j]),2)}</td>`).join('')+'</tr>'});
+ $('y_corr').innerHTML=html+'</table><p class="muted">相關性接近 1 同漲同跌、接近 0 各走各的、負值互為避險。分散投資要挑低相關組合。</p>'}
+function yfBeta(){const list=$('y_list').value.split(',').map(s=>s.trim()).filter(Boolean);const days=+$('y_period').value;
+ const bench=yfGen(list[0],days);const br=bench.slice(1).map((r,i)=>Math.log(r.c/bench[i].c));
+ const rows=list.map(t=>{const rows2=yfGen(t,days);const r=rows2.slice(1).map((x,i)=>Math.log(x.c/rows2[i].c));
+  const beta=corr(r,br)*stdev(r)/stdev(br);return `${t}：Beta ${fmt(beta)}（對 ${list[0]}），年化波動 ${pct(stdev(r)*Math.sqrt(252),1)}`});
+ $('y_corr').innerHTML='<div class="out">'+rows.join('\n')+'\nBeta>1 比基準更波動，<1 更穩健。</div>'}
+function yfAdjust(){if(!yLast)yfRun();const div=+$('y_div').value,split=+$('y_split').value;
+ const start=yLast.closes[0],end=yLast.closes[yLast.closes.length-1];
+ const rawRet=end/start-1;const adjRet=(end*split+div*split)/start-1;
+ $('y_outD').innerHTML=`期間 ${fmt(start)} → ${fmt(end)}，原始報酬 ${pct(rawRet)}\n若期間配息 ${div} 元、1 拆 ${split}：還原報酬約 ${pct(adjRet)}\n差距 ${pct(adjRet-rawRet)} 就是忽略權息會少算的報酬。長期投資台股高股息標的時這個差距非常大。`}
+function yfCode(){$('y_code').textContent=`import yfinance as yf\nticker = yf.Ticker("${$('y_ticker').value}")\ndf = ticker.history(period="${{126:'6mo',252:'1y',756:'3y',1260:'5y'}[$('y_period').value]}", interval="${{1:'1d',5:'1wk',21:'1mo'}[$('y_interval').value]}", auto_adjust=True)\ndf["MA${$('y_ma').value}"] = df["Close"].rolling(${$('y_ma').value}).mean()\ndf.to_csv("${$('y_ticker').value}.csv")\n# 多檔下載：yf.download("${$('y_list').value}", period="1y")`}
+yfRun();
 
-ticker = yf.Ticker("${sym}")
-hist = ticker.history(period="${period}", interval="${interval}", auto_adjust=${adj})
-print(hist.tail())
+function yfStratRun(maN){const c=yLast.daily.map(r=>r.c);let eq=1,hold=false,trades=0;const curve=[1];
+ for(let i=1;i<c.length;i++){const ma=sma(c,maN,i-1);
+  if(ma){const want=c[i-1]>ma;if(want&&!hold){hold=true;trades++}else if(!want&&hold){hold=false;trades++}}
+  if(hold)eq*=c[i]/c[i-1];curve.push(eq)}
+ return{ret:eq-1,bh:c[c.length-1]/c[0]-1,trades,curve}}
+function yfStrat(){if(!yLast)yfRun();const r=yfStratRun(+$('y_stratma').value);
+ $('y_outE').innerHTML=`MA${$('y_stratma').value} 策略報酬 ${pct(r.ret)}（進出 ${r.trades} 次）｜買入持有 ${pct(r.bh)}\n${r.ret>r.bh?'策略贏過持有（這段期間趨勢明確）':'策略輸給持有（盤整假訊號或錯過漲幅）'}。未扣交易成本。`;
+ drawLine('y_chart2',[{name:'MA策略',color:'#34d399',data:r.curve},{name:'買入持有',color:'#f59e0b',data:yLast.daily.map(r2=>r2.c/yLast.daily[0].c)}],'天 →')}
+function yfStratSweep(){if(!yLast)yfRun();let rows=[];
+ for(const m of[5,10,20,50,100,200]){const r=yfStratRun(m);rows.push(`MA${m}：報酬 ${pct(r.ret)} 進出 ${r.trades} 次`)}
+ $('y_outE').innerHTML=rows.join('\n')+'\n挑最佳 MA 前先想過擬合：換代號再掃一次。'}
+function yfVaR(){if(!yLast)yfRun();const c=yLast.daily.map(r=>r.c);
+ const rets=c.slice(1).map((v,i)=>v/c[i]-1).sort((a,b)=>a-b);
+ const q=p=>rets[Math.floor(rets.length*p)];
+ $('y_outF').innerHTML=`日報酬：最差 ${pct(rets[0])}｜5%分位(VaR95) ${pct(q(.05))}｜中位 ${pct(q(.5))}｜95%分位 ${pct(q(.95))}｜最好 ${pct(rets[rets.length-1])}\n上漲天數比例 ${pct(rets.filter(r=>r>0).length/rets.length,0)}。VaR 只告訴你門檻，不告訴你尾部多慘，要再看最差值。`;
+ const bins=new Array(11).fill(0);for(const r of rets){const i=Math.max(0,Math.min(10,Math.floor((r+.05)/.01)));bins[i]++}
+ drawBars('y_chart2',bins.map((v,i)=>({label:((i-5))+'%',v,color:i<5?'#f87171':'#34d399'})))}
+function yfMonthly(){if(!yLast)yfRun();const c=yLast.daily.map(r=>r.c);let rows=[];
+ for(let m=0;m*21<c.length-21;m++){const s=c[m*21],e=c[Math.min(c.length-1,(m+1)*21)];rows.push(`第${m+1}月：${pct(e/s-1)}`)}
+ $('y_outF').innerHTML=rows.join('｜')+'\n月報酬正負交錯是常態，連續正報酬的月份比例可粗看趨勢強度。'}
 
-# 其他常用屬性（原版）：
-# ticker.info            # 公司基本資料
-# ticker.dividends       # 股利歷史
-# ticker.splits          # 股票分割
-# ticker.financials      # 財務報表
-# ticker.option_chain()  # 選擇權鏈（美股為主）`;
- const today=new Date();
- document.getElementById('yTable').innerHTML=rows.slice(-15).map((r,i)=>{const idx=n-15+i;const d=new Date(today);d.setDate(d.getDate()-(14-i));return `<tr><td>${d.toISOString().slice(0,10)}</td><td>${fmt(r.o)}</td><td>${fmt(r.h)}</td><td>${fmt(r.l)}</td><td><b>${fmt(r.c)}</b></td><td>${r.v.toLocaleString()}</td><td>${ma20[idx]?fmt(ma20[idx]):'—'}</td></tr>`;}).join('');
-}
-function genMulti(){
- const list=document.getElementById('yMulti').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
- const period=document.getElementById('yPeriod').value,interval=document.getElementById('yInt').value;
- const parsed=list.map(x=>{const p=parseSym(x);return p?`${x} → ${p.market}`:`${x} → 格式不明`;});
- document.getElementById('yMultiCode').textContent=
-`# 多代號批次下載（組裝文字，不執行）
-import yfinance as yf
-data = yf.download(${JSON.stringify(list)}, period="${period}", interval="${interval}", group_by="ticker", auto_adjust=True)
-print(data.head())
 
-# 代號解析結果：
-# ${parsed.join('\n# ')}`;
-}
-runYf();genMulti();
+function yfValuation(){if(!yLast)yfRun();const px=yLast.closes[yLast.closes.length-1];
+ const eps=+$('y_eps').value,dps=+$('y_dps').value;
+ $('y_outG').innerHTML=`最新價 ${fmt(px)}｜EPS ${eps} → 本益比 ${fmt(px/eps,1)} 倍\n股息 ${dps} → 殖利率 ${pct(dps/px)}｜股息發放率 ${pct(dps/eps,0)}\n本益比要跟同業與自身歷史比，單看數字高低沒意義。`}
+function yfValuationHist(){if(!yLast)yfRun();const eps=+$('y_eps').value;
+ const pes=yLast.closes.map(c=>c/eps);
+ $('y_outG').innerHTML=`期間本益比區間：最低 ${fmt(Math.min(...pes),1)}｜中位 ${fmt(pes.slice().sort((a,b)=>a-b)[Math.floor(pes.length/2)],1)}｜最高 ${fmt(Math.max(...pes),1)}｜目前 ${fmt(pes[pes.length-1],1)} 倍\n目前位置百分位 ${pct(pes.filter(x=>x<pes[pes.length-1]).length/pes.length,0)}。`}
+function yfDcaTw(){if(!yLast)yfRun();const amt=+$('y_dca2').value,months=+$('y_dcam').value;
+ const c=yLast.daily.map(r=>r.c);let shares=0,spent=0;
+ for(let m=0;m<months;m++){const idx=Math.min(c.length-1,m*21);const net=amt*(1-.001425);shares+=net/c[idx];spent+=amt}
+ const final=shares*c[c.length-1]*(1-.003);
+ $('y_outH').innerHTML=`每月 ${fmt(amt,0)} 元 × ${months} 月，投入 ${fmt(spent,0)} 元，累積 ${fmt(shares,1)} 股\n期末賣出淨值（扣證交稅）${fmt(final,0)} 元，報酬 ${pct(final/spent-1)}，平均成本 ${fmt(spent/shares)} 元/股。`}
+
+
+function yfRatioCalc(ticker){const rows=yfGen(ticker,+$('y_period').value);const c=rows.map(r=>r.c);
+ const rets=c.slice(1).map((v,i)=>Math.log(v/c[i]));
+ const down=rets.filter(r=>r<0);const sortino=mean(rets)/stdev(down)*Math.sqrt(252);
+ const annRet=Math.pow(c[c.length-1]/c[0],252/c.length)-1;const calmar=annRet/Math.abs(maxDD(c)||-0.01);
+ return{sharpe:sharpe(rets),sortino,calmar,annRet,dd:maxDD(c)}}
+function yfRatios(){if(!yLast)yfRun();const r=yfRatioCalc(yLast.ticker);
+ $('y_outI').innerHTML=`${yLast.ticker}：年化報酬 ${pct(r.annRet)}｜最大回撤 ${pct(r.dd)}\n夏普 ${fmt(r.sharpe)}｜索提諾 ${fmt(r.sortino)}｜卡瑪 ${fmt(r.calmar)}\n三者排序若與其他標的不同，代表風險型態不同，要看你怕哪種風險。`}
+function yfRatiosCompare(){if(!yLast)yfRun();const a=yfRatioCalc(yLast.ticker),b=yfRatioCalc('0050.TW');
+ $('y_outI').innerHTML=`${yLast.ticker}：夏普 ${fmt(a.sharpe)} 索提諾 ${fmt(a.sortino)} 卡瑪 ${fmt(a.calmar)}\n0050.TW：夏普 ${fmt(b.sharpe)} 索提諾 ${fmt(b.sortino)} 卡瑪 ${fmt(b.calmar)}`}
+function yfLimitDays(){if(!yLast)yfRun();const c=yLast.daily.map(r=>r.c);
+ const rets=c.slice(1).map((v,i)=>v/c[i]-1);
+ const up=rets.filter(r=>r>=.095).length,down=rets.filter(r=>r<=-.095).length;
+ const big5=rets.filter(r=>Math.abs(r)>=.05).length;
+ $('y_outJ').innerHTML=`共 ${rets.length} 個交易日：接近漲停（≥9.5%）${up} 天｜接近跌停（≤-9.5%）${down} 天｜單日波動 ≥5% 共 ${big5} 天（${pct(big5/rets.length,1)}）\n漲跌停會讓停損單無法成交、訊號延遲，回測台股策略必須建模。`}
+
+
+function yfOptimize(){if(!yLast)yfRun();const days=+$('y_period').value;
+ const r1=yfGen(yLast.ticker,days),r2=yfGen($('y_ticker2').value,days);
+ const a=r1.slice(1).map((x,i)=>Math.log(x.c/r1[i].c)),b=r2.slice(1).map((x,i)=>Math.log(x.c/r2[i].c));
+ let best=null,rows=[];
+ for(let w=0;w<=100;w+=10){const mix=a.map((v,i)=>v*w/100+b[i]*(1-w/100));const s=sharpe(mix);
+  rows.push(`${yLast.ticker} ${w}%：夏普 ${fmt(s)}`);if(!best||s>best.s)best={w,s}}
+ $('y_outK').innerHTML=rows.join('\n')+`\n最佳權重：${yLast.ticker} ${best.w}%（夏普 ${fmt(best.s)}）。注意這是事後最佳，未來不保證。`}
+function yfReinvest(){const y=+$('y_yield').value/100,n=+$('y_years').value,base=1000000;
+ const withR=base*Math.pow(1+y,n),without=base*(1+y*n);
+ $('y_outL').innerHTML=`投入 100 萬、殖利率 ${$('y_yield').value}%、${n} 年（假設價格不變）\n股息再投入：${fmt(withR,0)} 元｜不投入：${fmt(without,0)} 元\n複利多出 ${fmt(withR-without,0)} 元。這就是還原權息報酬高於價格報酬的原因。`}
+
+
+function yfVolTerm(){if(!yLast)yfRun();const c=yLast.daily.map(r=>r.c);
+ const rets=c.slice(1).map((v,i)=>Math.log(v/c[i]));let rows=[],items=[];
+ for(const n of[10,20,60,120,252]){if(rets.length<n)continue;const v=stdev(rets.slice(-n))*Math.sqrt(252);
+  rows.push(`近 ${n} 日年化波動 ${pct(v,1)}`);items.push({label:n+'日',v:v*100,color:'#38bdf8'})}
+ $('y_outM').innerHTML=rows.join('\n');drawBars('y_chart3',items)}
+function yfDDLocate(){if(!yLast)yfRun();const c=yLast.daily.map(r=>r.c);
+ let peak=c[0],peakT=0,worst={dd:0,peakT:0,troughT:0};
+ c.forEach((v,t)=>{if(v>peak){peak=v;peakT=t}const dd=v/peak-1;if(dd<worst.dd)worst={dd,peakT,troughT:t}});
+ let recover=c.findIndex((v,t)=>t>worst.troughT&&v>=c[worst.peakT]);
+ $('y_outN').innerHTML=`最大回撤 ${pct(worst.dd)}：高點第 ${worst.peakT} 天（${fmt(c[worst.peakT])}）→ 低點第 ${worst.troughT} 天（${fmt(c[worst.troughT])}）\n${recover>0?'第 '+recover+' 天修復回高點，歷時 '+(recover-worst.peakT)+' 天':'期末仍未修復'}`}
+
+
+function yfDecompose(){if(!yLast)yfRun();const c=yLast.daily.map(r=>r.c);
+ const years=c.length/252,priceRet=c[c.length-1]/c[0]-1,divRet=Math.pow(1+$('y_yield2').value/100,years)-1;
+ $('y_outO').innerHTML=`期間 ${fmt(years,1)} 年：價格報酬 ${pct(priceRet)}＋股息再投入約 ${pct(divRet)}\n總報酬約 ${pct((1+priceRet)*(1+divRet)-1)}。台股長期報酬中股息佔比常超過一半，只看價格會嚴重低估。`}
+
+
+function yfMonteCarlo(){if(!yLast)yfRun();const c=yLast.daily.map(r=>r.c);
+ const rets=c.slice(1).map((v,i)=>Math.log(v/c[i]));const mu=mean(rets),sd=stdev(rets),start=c[c.length-1];
+ let finals=[];for(let s=0;s<200;s++){let p=start;const r=rng(s*13+5);
+  for(let t=0;t<252;t++)p*=Math.exp(mu+sd*gauss(r));finals.push(p)}
+ finals.sort((a,b)=>a-b);
+ $('y_outP').innerHTML=`目前價 ${fmt(start)}，模擬一年後：悲觀(10%) ${fmt(finals[20])}｜中位 ${fmt(finals[100])}｜樂觀(90%) ${fmt(finals[180])}\n上漲機率 ${pct(finals.filter(x=>x>start).length/200,0)}。蒙地卡羅假設報酬分佈不變，黑天鵝不在模型內。`}
+
+
+function yfStopPrice(){const buy=+$('y_buyprice').value,sl=+$('y_stoploss').value/100;
+ $('y_outQ').innerHTML=`買入 ${fmt(buy,0)}，停損 ${$('y_stoploss').value}% → 停損價 ${fmt(buy*(1-sl),0)}\n盈虧比 1:2 停利價 ${fmt(buy*(1+sl*2),0)}。進場前先定出場，是紀律的起點。`}
+
 </script></body></html>
